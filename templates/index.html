@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LTA Converter — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+  <!-- ───────── SIDEBAR ───────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+      <div class="brand-text">
+        <span class="brand-title">LTA Converter</span>
+        <span class="brand-sub">Radio Astronomy Pipeline</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">WORKFLOW</div>
+      <a class="nav-item active" data-step="login" href="#">
+        <i class="fa-solid fa-plug-circle-bolt"></i> Server Login
+      </a>
+      <a class="nav-item locked" data-step="mode" href="#">
+        <i class="fa-solid fa-network-wired"></i> Access Mode
+      </a>
+      <a class="nav-item locked" data-step="files" href="#">
+        <i class="fa-solid fa-folder-open"></i> File Selection
+      </a>
+      <a class="nav-item locked" data-step="info" href="#">
+        <i class="fa-solid fa-circle-info"></i> File Info
+      </a>
+      <a class="nav-item locked" data-step="convert" href="#">
+        <i class="fa-solid fa-gear"></i> Conversion
+      </a>
+      <a class="nav-item locked" data-step="download" href="#">
+        <i class="fa-solid fa-cloud-arrow-down"></i> Download
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="connection-status" id="conn-status">
+        <span class="status-dot disconnected" id="status-dot"></span>
+        <span id="status-text">Not Connected</span>
+      </div>
+      <button class="btn-disconnect hidden" id="btn-disconnect" title="Disconnect">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ───────── MAIN CONTENT ───────── -->
+  <main class="main-content" id="main">
+
+    <!-- STEP PROGRESS BAR -->
+    <div class="step-progress">
+      <div class="step-bar" id="step-bar">
+        <div class="step-fill" id="step-fill" style="width:0%"></div>
+      </div>
+      <div class="step-labels">
+        <span class="step-label active" data-step="login">Login</span>
+        <span class="step-label" data-step="mode">Mode</span>
+        <span class="step-label" data-step="files">Files</span>
+        <span class="step-label" data-step="info">Info</span>
+        <span class="step-label" data-step="convert">Convert</span>
+        <span class="step-label" data-step="download">Download</span>
+      </div>
+    </div>
+
+    <!-- ═══ STEP: LOGIN ═══ -->
+    <section class="step-section active" id="step-login">
+      <div class="page-header">
+        <h1><i class="fa-solid fa-plug-circle-bolt"></i> Server Connection</h1>
+        <p class="page-sub">Establish an SSH connection to the remote radio astronomy server.</p>
+      </div>
+      <div class="card-grid one-col">
+        <div class="card">
+          <div class="card-header">
+            <i class="fa-solid fa-server"></i> SSH Credentials
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="inp-host">Hostname / IP</label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-globe"></i>
+                <input id="inp-host" type="text" placeholder="astro1 or 192.168.1.10" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inp-user">Username</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-user"></i>
+                  <input id="inp-user" type="text" placeholder="rdravid" autocomplete="username" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inp-pass">Password</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-lock"></i>
+                  <input id="inp-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+                  <button class="toggle-pass" onclick="togglePass()"><i class="fa-solid fa-eye"
+                      id="eye-icon"></i></button>
+                </div>
+              </div>
+            </div>
+            <div id="login-error" class="alert alert-error hidden"></div>
+            <button class="btn btn-primary btn-lg btn-full" id="btn-connect" onclick="doConnect()">
+              <i class="fa-solid fa-plug"></i> Connect to Server
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ STEP: MODE SELECTION ═══ -->
+    <section class="step-section" id="step-mode">
+      <div class="page-header">
+        <h1><i class="fa-solid fa-network-wired"></i> Select Access Mode</h1>
+        <p class="page-sub">Choose how you want to provide your LTA file for processing.</p>
+      </div>
+      <div class="card-grid two-col">
+        <div class="card card-choice" id="card-local" onclick="selectMode('LOCAL')">
+          <div class="choice-icon local"><i class="fa-solid fa-hard-drive"></i></div>
+          <h2>Local File</h2>
+          <p>Upload an LTA file from your local machine to the server, process it, and download results.</p>
+          <ul class="feature-list">
+            <li><i class="fa-solid fa-check"></i> Select from your local filesystem</li>
+            <li><i class="fa-solid fa-check"></i> Auto-upload via SFTP</li>
+            <li><i class="fa-solid fa-check"></i> Auto-download results</li>
+          </ul>
+          <div class="choice-badge">UPLOAD &amp; PROCESS</div>
+        </div>
+        <div class="card card-choice" id="card-remote" onclick="selectMode('REMOTE')">
+          <div class="choice-icon remote"><i class="fa-solid fa-server"></i></div>
+          <h2>Remote File</h2>
+          <p>Browse and select files already present on the remote server for direct processing.</p>
+          <ul class="feature-list">
+            <li><i class="fa-solid fa-check"></i> Browse remote files</li>
+            <li><i class="fa-solid fa-check"></i> No upload needed</li>
+            <li><i class="fa-solid fa-check"></i> Download results when done</li>
+          </ul>
+          <div class="choice-badge">PROCESS IN-PLACE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ STEP: FILES ═══ -->
+    <section class="step-section" id="step-files">
+      <!-- LOCAL FILE PANEL -->
+      <div id="local-files-panel" class="hidden">
+        <div class="page-header">
+          <h1><i class="fa-solid fa-upload"></i> Upload Local File</h1>
+          <p class="page-sub">Select your .lta file from local disk. It will be securely uploaded to the server via
+            SFTP.</p>
+        </div>
+        <div class="card-grid one-col">
+          <div class="card">
+            <div class="card-header"><i class="fa-solid fa-file-arrow-up"></i> File Upload</div>
+            <div class="card-body">
+              <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+                <div class="dropzone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                <p class="dropzone-text">Click or drag & drop your .lta file here</p>
+                <p class="dropzone-sub">Supports large files</p>
+                <input type="file" id="file-input" accept=".lta" hidden onchange="fileSelected(this)" />
+              </div>
+              <div class="file-preview hidden" id="file-preview">
+                <div class="file-preview-info">
+                  <i class="fa-solid fa-file-waveform"></i>
+                  <div>
+                    <strong id="fp-name">filename.lta</strong>
+                    <span id="fp-size">0 MB</span>
+                  </div>
+                </div>
+                <button class="btn-icon" onclick="clearFile()"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="progress-wrap hidden" id="upload-progress-wrap">
+                <div class="progress-label">
+                  <span>Uploading…</span>
+                  <span id="upload-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="upload-fill"></div>
+                </div>
+              </div>
+              <div id="upload-error" class="alert alert-error hidden"></div>
+              <button class="btn btn-primary btn-lg btn-full" id="btn-upload" onclick="doUpload()" disabled>
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload & Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REMOTE FILES PANEL -->
+      <div id="remote-files-panel" class="hidden">
+        <div class="page-header">
+          <h1><i class="fa-solid fa-folder-tree"></i> Browse Remote Files</h1>
+          <p class="page-sub">Select an LTA file from the remote server to process.</p>
+        </div>
+        <div class="card-grid one-col">
+          <div class="card">
+            <div class="card-header">
+              <span><i class="fa-solid fa-server"></i> Remote File Browser</span>
+              <div class="header-actions">
+                <div class="input-icon-wrap compact">
+                  <i class="fa-solid fa-folder"></i>
+                  <input id="remote-dir-inp" type="text" value="." placeholder="Remote directory" />
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="listRemoteFiles()">
+                  <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
+              </div>
+            </div>
+            <div class="card-body no-pad">
+              <div id="file-table-wrap">
+                <div class="quick-access-bar"
+                  style="padding: 10px 20px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.02); display: flex; align-items: center; gap: 12px;">
+                  <span
+                    style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Quick
+                    Access:</span>
+                  <button class="quick-tag" onclick="jumpToPath('/temp30')"
+                    style="border-radius: 4px; padding: 4px 10px;">
+                    <i class="fa-solid fa-bolt" style="color: var(--yellow); margin-right: 4px;"></i> /temp30
+                  </button>
+                  <button class="quick-tag" onclick="jumpToPath('~')" style="border-radius: 4px; padding: 4px 10px;">
+                    <i class="fa-solid fa-house" style="color: var(--accent3); margin-right: 4px;"></i> Home
+                  </button>
+                </div>
+                <div class="loading-state" id="files-loading">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Loading files…
+                </div>
+                <table class="data-table hidden" id="files-table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th>Name</th>
+                      <th>Size</th>
+                      <th>Modified</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="files-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ STEP: FILE INFO (LTAHDR) ═══ -->
+    <section class="step-section" id="step-info">
+      <div class="page-header">
+        <h1><i class="fa-solid fa-circle-info"></i> File Information</h1>
+        <p class="page-sub">Parsed metadata from <code id="info-filename-label">file.lta</code> via <code>ltahdr</code>.
+        </p>
+      </div>
+      <div class="card-grid one-col">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-terminal"></i> Raw ltahdr Output</div>
+          <div class="card-body no-pad">
+            <div class="log-panel" id="ltahdr-log"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-list-check"></i> Parsed Parameters</div>
+          <div class="card-body">
+            <div class="stat-grid" id="parsed-stats">
+              <div class="stat-item">
+                <div class="stat-label">Scans</div>
+                <div class="stat-value" id="stat-scans">—</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Antennas</div>
+                <div class="stat-value" id="stat-antennas">—</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Objects</div>
+                <div class="stat-value" id="stat-objects">—</div>
+              </div>
+            </div>
+            <div class="tag-section">
+              <label>Antennas Detected:</label>
+              <div class="tag-list" id="tag-antennas"></div>
+            </div>
+            <div class="tag-section">
+              <label>Objects / Sources:</label>
+              <div class="tag-list" id="tag-objects"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body center">
+          <button class="btn btn-primary btn-lg" onclick="goStep('convert')">
+            <i class="fa-solid fa-arrow-right"></i> Set Conversion Parameters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ STEP: CONVERSION PARAMETERS ═══ -->
+    <section class="step-section" id="step-convert">
+      <div class="page-header">
+        <h1><i class="fa-solid fa-sliders"></i> Conversion Parameters</h1>
+        <p class="page-sub">Configure the <code>xtract</code> command parameters for <code
+            id="convert-filename-label">file.lta</code>.</p>
+      </div>
+      <div class="card-grid two-col">
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-terminal"></i> Command Configuration</div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Input File (in)</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-file-import"></i>
+                  <input id="disp-in-file" type="text" readonly style="background: var(--bg-panel); opacity: 0.8;" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="inp-outfile">Output File (out) <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-file-export"></i>
+                  <input id="inp-outfile" type="text" placeholder="output.txt" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inp-scans">Scans <span class="label-hint">(single: 1 | range: [1,5] | empty =
+                  ALL)</span></label>
+              <input id="inp-scans" type="text" placeholder="Leave empty for ALL scans" />
+              <div class="quick-tags" id="scan-quick-tags"></div>
+            </div>
+            <div class="form-group">
+              <label for="inp-objects">Object / Source <span class="label-hint">(use "." for all objects)</span></label>
+              <input id="inp-objects" type="text" placeholder=". (all) or source name" />
+              <div class="quick-tags" id="object-quick-tags"></div>
+            </div>
+            <div class="form-group">
+              <label for="inp-baselines">Baselines <span class="label-hint">(Single pair, wildcard, or
+                  list)</span></label>
+              <input id="inp-baselines" type="text" placeholder="e.g. C00:C01" />
+              <div class="field-info-box"
+                style="font-size: 11px; background: rgba(0,0,0,0.03); padding: 8px; border-radius: 4px; margin-top: 6px; border-left: 2px solid var(--border); color: var(--text-secondary); line-height: 1.5;">
+                <strong style="color: var(--text-primary);"><i class="fa-solid fa-circle-info"></i> xtract Syntax
+                  Guide:</strong><br>
+                • <code>C01:C02</code> — Specific antenna pair<br>
+                • <code>C01:*</code> — Antenna C01 with all other active antennas<br>
+                • <code>*:*</code> — All baselines (default if empty)<br>
+                • <code>C01:C02,C03:C04</code> — Multiple baseline list
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="inp-antennas">Antennas <span class="label-hint">(leave empty = all)</span></label>
+              <input id="inp-antennas" type="text" placeholder="e.g. C00,C01,C02" />
+              <div class="quick-tags" id="antenna-quick-tags"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inp-chan-start">Channel Start</label>
+                <input id="inp-chan-start" type="number" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="inp-chan-stop">Channel Stop</label>
+                <input id="inp-chan-stop" type="number" value="2047" />
+              </div>
+              <div class="form-group">
+                <label for="inp-chan-step">Step</label>
+                <input id="inp-chan-step" type="number" value="1" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inp-integ">Integ Time (s)</label>
+                <input id="inp-integ" type="text" placeholder="Default" />
+              </div>
+              <div class="form-group">
+                <label for="inp-norm">Normalize</label>
+                <select id="inp-norm">
+                  <option value="1">Yes (1)</option>
+                  <option value="0">No (0)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inp-fmt">Format String (fmt)</label>
+              <div class="input-icon-wrap" style="margin-bottom: 8px;">
+                <i class="fa-solid fa-code"></i>
+                <input id="inp-fmt" type="text" value='chan{cno;base{a%11.4f;p%7.1f};\\n}' />
+              </div>
+              <div class="form-group">
+                <label style="font-size: 11px; margin-bottom: 4px;">Presets</label>
+                <select id="sel-fmt-preset" class="form-select-sm" onchange="applyFmtPreset(this.value)"
+                  style="width: 100%; padding: 6px; font-size: 12px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-secondary);">
+                  <option value="">-- Select Preset --</option>
+                  <option value='base{ist;chan{cno;a%11.4f;p%7.1f};\\n}'>HA + IST + Amp/Phase (GMRT Standard)</option>
+                  <option value='base{ha;chan{re;im};\\n}'>HA + Real / Imag (Standard)</option>
+                  <option value='chan{ist;cno;base{a%11.4f;p%7.1f};\\n}'>IST + Amplitude / Phase (Client Style)</option>
+                  <option value='base{ha;u;v;w;chan{re;im};\\n}'>HA + UVW + Real / Imag</option>
+                  <option value='base{chan{ant{delay};re;im};u;v;w;\\n}'>Antenna Delay + UVW</option>
+                </select>
+              </div>
+              <p class="label-hint">Standard: <code>base{ha;chan{re;im};\\n}</code></p>
+            </div>
+
+            <div id="convert-error" class="alert alert-error hidden"></div>
+            <button class="btn btn-accent btn-lg btn-full" id="btn-convert" onclick="doConvert()">
+              <i class="fa-solid fa-play-circle"></i> Run Conversion
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><i class="fa-solid fa-terminal"></i> Live Conversion Logs</div>
+          <div class="card-body no-pad">
+            <div class="log-panel" id="convert-log">
+              <div class="log-placeholder">
+                <i class="fa-solid fa-satellite-dish"></i>
+                <p>Logs will appear here once conversion starts.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="progress-wrap hidden" id="convert-progress-wrap">
+              <div class="progress-label">
+                <span id="conv-status-text">Running xtract…</span>
+                <div class="spinner-small"><i class="fa-solid fa-spinner fa-spin"></i></div>
+              </div>
+              <div class="progress-bar indeterminate">
+                <div class="progress-fill-ind"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ STEP: DOWNLOAD ═══ -->
+    <section class="step-section" id="step-download">
+      <div class="page-header">
+        <h1><i class="fa-solid fa-cloud-arrow-down"></i> Download Results</h1>
+        <p class="page-sub">Your converted file is ready on the server. Download it to your local machine.</p>
+      </div>
+      <div class="card-grid one-col">
+        <div class="card success-card">
+          <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+          <h2>Conversion Complete!</h2>
+          <p id="dl-filename-desc">Your output file is available on the server.</p>
+          <div class="dl-actions">
+            <button class="btn btn-primary btn-lg" id="btn-download" onclick="doDownload()">
+              <i class="fa-solid fa-download"></i> Download to Local Machine
+            </button>
+            <button class="btn btn-secondary btn-lg" onclick="doAnotherFile()">
+              <i class="fa-solid fa-rotate-left"></i> Process Another File
+            </button>
+          </div>
+          <div class="progress-wrap hidden" id="dl-progress-wrap">
+            <div class="progress-label">
+              <span>Downloading via SFTP…</span>
+            </div>
+            <div class="progress-bar indeterminate">
+              <div class="progress-fill-ind"></div>
+            </div>
+          </div>
+          <div id="dl-error" class="alert alert-error hidden"></div>
+          <div id="dl-success" class="alert alert-success hidden"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>

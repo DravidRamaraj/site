@@ -1,0 +1,10 @@
+{
+    "python.defaultInterpreterPath": "d:/site/.venv/Scripts/python.exe",
+    "python.analysis.extraPaths": [
+        "d:/site/.venv/Lib/site-packages"
+    ],
+    "pyre2.pythonPath": "d:/site/.venv/Scripts/python.exe",
+    "pyre2.searchPaths": [
+        "d:/site/.venv/Lib/site-packages"
+    ]
+}
